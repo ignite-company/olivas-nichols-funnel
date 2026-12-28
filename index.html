@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#392b94"><title>Schedule a Home Inspection | Olivas-Nichols Inspections</title>
+<meta name="description" content="Request a residential home inspection in Riverside County and the surrounding Southern California communities.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cantarell:wght@400;700&family=Fjalla+One&family=Libre+Baskerville:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css"><script defer src="app.js"></script>
+</head>
+<body>
+<header class="header"><a href="https://www.olivasnichols.com/" aria-label="Olivas-Nichols main website"><img src="assets/logo.png" alt="Olivas-Nichols Inspections | Quality. Integrity. Loyalty." width="265" height="88"></a><div class="header-area">Riverside County &amp; Southern California</div><a class="phone" href="tel:+19519871203"><span aria-hidden="true">☎</span> (951) 987-1203</a></header>
+<main>
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-copy">
+      <a class="proof" href="https://share.google/YsBRv3N5USs1nNv2D" target="_blank" rel="noopener"><span class="google">G</span><span class="stars">★★★★★</span><span>5.0 · 137 Google reviews</span></a>
+      <h1>Know your home.<br><em>Buy with confidence.</em></h1>
+      <p class="hero-lead">Make your next move with a clearer picture of the property. Get a thorough home inspection from the trusted, veteran-owned team at Olivas-Nichols Inspections.</p>
+      <ul class="promises"><li>Detailed, easy-to-understand inspection reports</li><li>Advanced technology and independent findings</li><li>Serving Menifee, Murrieta, Temecula and beyond</li></ul>
+      <a class="hero-link" href="#inspection">Request your inspection <span>↓</span></a>
+    </div>
+    <div id="inspection" class="form-card">
+      <div class="form-top"><span class="form-brand">OLIVAS-NICHOLS INSPECTIONS</span><span class="form-label">HOME INSPECTIONS</span></div>
+      <div id="wizard">
+        <div class="progress-meta"><span id="step-label">QUESTION 1 OF 4</span><span id="percent">0% COMPLETE</span></div>
+        <div id="progress" class="progress" role="progressbar" aria-label="Questionnaire completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progress-fill"></div></div>
+        <div id="questions" aria-live="polite"><h2>What type of inspection do you need?</h2><p>Select the option that best fits your situation.</p><noscript>Please <a href="https://www.olivasnichols.com/schedule-now/">schedule on our main website</a>.</noscript><div id="options"></div></div>
+        <form id="contact-form" hidden>
+          <h2 id="contact-title" tabindex="-1">Let's get your inspection started.</h2><p>Tell us where to reach you and where the inspection is needed.</p>
+          <div class="form-grid">
+            <label class="full">Full name <span>*</span><input name="name" autocomplete="name" maxlength="120" required placeholder="Jane Smith"></label>
+            <label>Phone <span>*</span><input name="phone" type="tel" autocomplete="tel" maxlength="24" required placeholder="(951) 555-0123"></label>
+            <label>Email <span>*</span><input name="email" type="email" autocomplete="email" maxlength="254" required placeholder="jane@email.com"></label>
+            <label class="full">Property street address <span>*</span><input name="address" autocomplete="street-address" maxlength="200" required placeholder="123 Main Street"></label>
+            <label>City <span>*</span><input name="city" autocomplete="address-level2" maxlength="100" required placeholder="Menifee"></label>
+            <label>ZIP code <span>*</span><input name="zip" autocomplete="postal-code" inputmode="numeric" pattern="[0-9]{5}(-[0-9]{4})?" maxlength="10" required placeholder="92584"></label>
+            <label class="full">Additional details (optional)<textarea name="notes" maxlength="1500" rows="2" placeholder="Anything we should know about the property?"></textarea></label>
+          </div>
+          <label class="consent"><input name="smsUpdates" type="checkbox"><span><strong>Inspection-related texts (optional)</strong><small>I agree to receive inspection-related texts from Olivas-Nichols Inspections about scheduling, reminders and my request. Messages may be automated. Message frequency varies; message and data rates may apply. Reply STOP to opt out or HELP for help. Consent is not required to request an inspection.</small></span></label>
+          <label class="consent"><input name="smsMarketing" type="checkbox"><span><strong>Promotional texts (optional)</strong><small>I agree to receive promotional texts from Olivas-Nichols Inspections. Messages may be automated. Message frequency varies; message and data rates may apply. Reply STOP to opt out or HELP for help. Consent is not required to purchase.</small></span></label>
+          <p class="legal">By requesting an inspection, you agree that our team may contact you about your request by phone or email. Read our <a href="https://www.olivasnichols.com/privacy-policy/" target="_blank" rel="noopener">Privacy Policy</a>.</p>
+          <label class="trap" aria-hidden="true">Leave blank<input name="website" tabindex="-1" autocomplete="off"></label>
+          <div id="error" role="alert" hidden></div>
+          <button type="submit" id="submit" class="primary">Request my inspection <span>→</span></button>
+          <a class="alternate" href="https://www.olivasnichols.com/schedule-now/">Prefer to book directly? Visit our scheduling page.</a>
+        </form>
+        <div class="nav"><button type="button" id="back" hidden>← Previous step</button><span id="hint">Takes about 1 minute</span></div>
+      </div>
+      <div id="success" hidden role="status"><div class="success-icon">✓</div><h2>Thank you for your request.</h2><p>Your inspection request has been sent. Our team will contact you to confirm availability and pricing.</p><a class="primary" href="tel:+19519871203">Need us sooner? Call now <span>→</span></a></div>
+    </div>
+  </div>
+</section>
+<section class="trust" aria-label="Our credentials"><div><strong>100+</strong><span>Five-star reviews</span></div><div><strong>$315M+</strong><span>In property value inspected</span></div><div><strong>Veteran-owned</strong><span>Women-owned, Navy-trained leadership</span></div></section>
+<section class="details section">
+  <div class="section-head"><p>KNOW WHAT YOU'RE BUYING</p><h2>Thorough inspections. <em>Clear answers.</em></h2><span>From the roof to the foundation, we assess the major systems of your property and explain findings so you can make informed decisions.</span></div>
+  <div class="cards">
+    <article><img src="assets/roof.webp" loading="lazy" alt="Roof photographed during a property inspection"><div><h3>Roof &amp; exterior</h3><p>Roof condition, drainage, siding and accessible exterior components.</p></div></article>
+    <article><img src="assets/inspector.webp" loading="lazy" alt="Olivas-Nichols inspector assessing a property"><div><h3>Systems &amp; structure</h3><p>Electrical, plumbing, HVAC, foundation and interior components.</p></div></article>
+    <article><img src="assets/thermal.webp" loading="lazy" alt="Thermal image from an Olivas-Nichols inspection"><div><h3>Advanced inspection tools</h3><p>Thermal imaging, moisture detection, drone and sewer scope options as applicable.</p></div></article>
+    <article><img src="assets/condition.webp" loading="lazy" alt="Condition documented during a property inspection"><div><h3>Documented findings</h3><p>Photo documentation helps you understand observed issues and plan the next steps.</p></div></article>
+  </div>
+</section>
+<section class="review-section">
+  <div class="section"><div class="section-head"><p>TRUSTED BY LOCAL HOMEOWNERS</p><h2>Real experience. <em>Real peace of mind.</em></h2><a class="review-link" href="https://share.google/YsBRv3N5USs1nNv2D" target="_blank" rel="noopener"><span class="stars">★★★★★</span> 5.0 on Google · Read all reviews ↗</a></div>
+  <div class="reviews">
+    <article><span class="stars">★★★★★</span><p>Laurie highlighted the team's punctuality, knowledgeable inspection and clear explanations.</p><strong>Laurie Ormonde</strong><small>Google review summary</small></article>
+    <article><span class="stars">★★★★★</span><p>Sofia appreciated the thorough inspection and guidance that made her first home purchase feel more manageable.</p><strong>Sofia Jimenez</strong><small>Google review summary</small></article>
+    <article><span class="stars">★★★★★</span><p>Kevin praised the detailed inspection, regular updates and answers to his questions.</p><strong>Kevin Reyna</strong><small>Google review summary</small></article>
+  </div></div>
+</section>
+<section class="section final-section"><div><p class="kicker">READY WHEN YOU ARE</p><h2>Make your next move with confidence.</h2><p>Tell us a little about the property and we'll help you plan your inspection.</p></div><a href="#inspection" class="primary">Request an inspection <span>→</span></a></section>
+</main>
+<footer><img src="assets/logo.png" alt="Olivas-Nichols Inspections" width="220" height="73"><div>Menifee, CA · Serving Southern California<br><a href="tel:+19519871203">(951) 987-1203</a> · <a href="mailto:info@olivasnichols.com">info@olivasnichols.com</a></div><div><a href="https://www.olivasnichols.com/">Main website</a> · <a href="https://www.olivasnichols.com/privacy-policy/">Privacy</a><br>© <span id="year">2026</span> Olivas-Nichols Inspections</div></footer>
+</body></html>

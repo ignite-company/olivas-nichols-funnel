@@ -1,0 +1,19 @@
+// Configure OLIVAS_LEAD_WEBHOOK_URL in Vercel using the client's own production CRM webhook.
+module.exports = async function handler(req,res){
+  res.setHeader('Cache-Control','no-store');
+  if(req.method!=='POST'){res.setHeader('Allow','POST');return res.status(405).json({ok:false,message:'Method not allowed.'});}
+  let body=req.body;
+  if(typeof body==='string'){try{body=JSON.parse(body);}catch{return res.status(400).json({ok:false,message:'Invalid request.'});}}
+  if(!body||typeof body!=='object'||JSON.stringify(body).length>18000||body.website)return res.status(400).json({ok:false,message:'Invalid request.'});
+  const {contact:c,answers:a,consent,tracking}=body;
+  const allowed={inspection_type:['buyer','seller','new_build','homeowner','specialty','other'],property_type:['single_family','condo','townhome','multi_family','manufactured','other'],property_size:['under_1500','1500_2499','2500_3499','3500_plus','unknown'],timeline:['urgent','week','two_weeks','month','exploring']};
+  const string=(v,max)=>typeof v==='string'&&v.trim().length>0&&v.length<=max;
+  if(!c||!a||!Object.entries(allowed).every(([k,values])=>values.includes(a[k]?.value)&&string(a[k]?.label,100))||!string(c.name,120)||!string(c.phone,24)||c.phone.replace(/\D/g,'').length<10||!string(c.email,254)||!/^\S+@\S+\.\S+$/.test(c.email)||!string(c.address,200)||!string(c.city,100)||!/^\d{5}(-\d{4})?$/.test(c.zip))return res.status(400).json({ok:false,message:'Please complete all required information.'});
+  const url=process.env.OLIVAS_LEAD_WEBHOOK_URL;
+  if(!url)return res.status(503).json({ok:false,message:'Online requests are not available right now. Please use our official scheduling page below or call (951) 987-1203.'});
+  try{
+    const response=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({source:'olivas-nichols-funnel',answers:a,contact:{name:c.name,phone:c.phone,email:c.email,address:c.address,city:c.city,state:'CA',zip:c.zip,notes:typeof c.notes==='string'?c.notes.slice(0,1500):''},consent:{smsUpdates:consent?.smsUpdates===true,smsMarketing:consent?.smsMarketing===true},tracking:tracking||{},submittedAt:new Date().toISOString()}),signal:AbortSignal.timeout(10000)});
+    if(!response.ok)throw new Error('Webhook delivery failed');
+    return res.status(200).json({ok:true});
+  }catch{return res.status(502).json({ok:false,message:'We could not send your request. Please try again or use our official scheduling page below.'});}
+};

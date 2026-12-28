@@ -1,0 +1,51 @@
+(() => {
+  'use strict';
+  const questions = [
+    {key:'inspection_type',title:'What type of inspection do you need?',intro:'Select the option that best fits your situation.',options:[['buyer','Home purchase / buyer inspection'],['seller','Pre-listing / seller inspection'],['new_build','New construction inspection'],['homeowner','Current homeowner / maintenance'],['specialty','Specialty inspection or testing'],['other','Other / not sure']]},
+    {key:'property_type',title:'What type of property is it?',intro:'Help us understand the property we will be inspecting.',options:[['single_family','Single-family home'],['condo','Condo or townhome'],['multi_family','Multi-unit property'],['manufactured','Manufactured or mobile home'],['other','Other / not sure']]},
+    {key:'property_size',title:'Approximately how large is the property?',intro:'An estimate is fine. We can confirm the details later.',options:[['under_1500','Under 1,500 sq. ft.'],['1500_2499','1,500 to 2,499 sq. ft.'],['2500_3499','2,500 to 3,499 sq. ft.'],['3500_plus','3,500+ sq. ft.'],['unknown','Not sure yet']]},
+    {key:'timeline',title:'When do you need the inspection?',intro:'Let us know your timeline so we can help with scheduling.',options:[['urgent','As soon as possible / next 48 hours'],['week','Within the next week'],['two_weeks','Within the next 2 weeks'],['month','Within the next month'],['exploring','Just researching for now']]}
+  ];
+  const byId=id=>document.getElementById(id);
+  const answers={}; let step=0,submitting=false,submitted=false;
+  const form=byId('contact-form'),error=byId('error'),submit=byId('submit');
+  byId('year').textContent=new Date().getFullYear();
+  function render(){
+    const contact=step===questions.length;
+    byId('questions').hidden=contact;form.hidden=!contact;
+    byId('back').hidden=step===0;byId('hint').textContent=contact?'Almost done':'Takes about 1 minute';
+    byId('step-label').textContent=contact?'FINAL STEP / CONTACT DETAILS':'QUESTION '+(step+1)+' OF '+questions.length;
+    const progress=step*20;
+    byId('percent').textContent=progress+'% COMPLETE';
+    byId('progress-fill').style.width=progress+'%';
+    byId('progress').setAttribute('aria-valuenow',progress);
+    if(contact)return;
+    const q=questions[step],container=byId('questions');container.replaceChildren();
+    const heading=document.createElement('h2');heading.textContent=q.title;heading.tabIndex=-1;heading.id='question-title';
+    const intro=document.createElement('p');intro.textContent=q.intro;
+    const options=document.createElement('div');options.setAttribute('role','group');options.setAttribute('aria-labelledby','question-title');
+    for(const [value,label] of q.options){
+      const b=document.createElement('button');b.type='button';b.className='option';if(answers[q.key]?.value===value)b.classList.add('selected');
+      const text=document.createElement('span');text.textContent=label;const arrow=document.createElement('span');arrow.textContent='→';arrow.setAttribute('aria-hidden','true');
+      b.append(text,arrow);b.addEventListener('click',e=>{answers[q.key]={value,label};step++;render();if(e.detail===0)byId(step===questions.length?'contact-title':'question-title')?.focus({preventScroll:true});});options.append(b);
+    }container.append(heading,intro,options);
+  }
+  byId('back').addEventListener('click',e=>{if(submitting)return;step=Math.max(0,step-1);render();if(e.detail===0)byId('question-title')?.focus({preventScroll:true});});
+  form.addEventListener('submit',async e=>{
+    e.preventDefault();if(submitting||submitted)return;
+    if(!form.reportValidity())return;
+    const data=Object.fromEntries(new FormData(form));
+    if(String(data.phone).replace(/\D/g,'').length<10){error.textContent='Please enter a valid phone number.';error.hidden=false;return;}
+    submitting=true;error.hidden=true;submit.disabled=true;submit.textContent='Sending your request...';
+    const tracking=Object.fromEntries([...new URLSearchParams(location.search)].filter(([key])=>['utm_source','utm_medium','utm_campaign','utm_term','utm_content','fbclid','gclid'].includes(key)));
+    const payload={source:'olivas-nichols-funnel',answers,contact:{name:data.name.trim(),phone:data.phone.trim(),email:data.email.trim(),address:data.address.trim(),city:data.city.trim(),state:'CA',zip:data.zip.trim(),notes:data.notes.trim()},consent:{smsUpdates:data.smsUpdates==='on',smsMarketing:data.smsMarketing==='on'},tracking,website:data.website||''};
+    try{
+      const response=await fetch('/api/lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+      const result=await response.json().catch(()=>({}));
+      if(!response.ok||result.ok!==true)throw new Error(result.message||'We could not send your request. Please try again or use our scheduling page below.');
+      submitted=true;byId('wizard').hidden=true;byId('success').hidden=false;
+    }catch(err){error.textContent=err.message||'Please try again or book directly using the link below.';error.hidden=false;}
+    finally{submitting=false;if(!submitted){submit.disabled=false;submit.textContent='Request my inspection →';}}
+  });
+  render();
+})();
