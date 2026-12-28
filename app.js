@@ -7,7 +7,7 @@
     {key:'timeline',title:'When do you need the inspection?',intro:'Let us know your timeline so we can help with scheduling.',options:[['urgent','As soon as possible / next 48 hours'],['week','Within the next week'],['two_weeks','Within the next 2 weeks'],['month','Within the next month'],['exploring','Just researching for now']]}
   ];
   const byId=id=>document.getElementById(id);
-  const answers={}; let step=0,submitting=false,submitted=false;
+  const answers={}; let step=0,submitting=false,submitted=false,advancing=false;
   const form=byId('contact-form'),error=byId('error'),submit=byId('submit');
   byId('year').textContent=new Date().getFullYear();
   function render(){
@@ -25,12 +25,28 @@
     const intro=document.createElement('p');intro.textContent=q.intro;
     const options=document.createElement('div');options.setAttribute('role','group');options.setAttribute('aria-labelledby','question-title');
     for(const [value,label] of q.options){
-      const b=document.createElement('button');b.type='button';b.className='option';if(answers[q.key]?.value===value)b.classList.add('selected');
+      const b=document.createElement('button');b.type='button';b.className='option';
       const text=document.createElement('span');text.textContent=label;const arrow=document.createElement('span');arrow.textContent='→';arrow.setAttribute('aria-hidden','true');
-      b.append(text,arrow);b.addEventListener('click',e=>{answers[q.key]={value,label};step++;render();if(e.detail===0)byId(step===questions.length?'contact-title':'question-title')?.focus({preventScroll:true});});options.append(b);
+      b.append(text,arrow);b.addEventListener('click',e=>{
+        if(advancing)return;
+        advancing=true;
+        const keyboard=e.detail===0;
+        answers[q.key]={value,label};
+        b.classList.add('selected');
+        arrow.textContent='✓';
+        options.setAttribute('aria-busy','true');
+        byId('back').disabled=true;
+        window.setTimeout(()=>{
+          step++;
+          advancing=false;
+          byId('back').disabled=false;
+          render();
+          if(keyboard)byId(step===questions.length?'contact-title':'question-title')?.focus({preventScroll:true});
+        },280);
+      });options.append(b);
     }container.append(heading,intro,options);
   }
-  byId('back').addEventListener('click',e=>{if(submitting)return;step=Math.max(0,step-1);render();if(e.detail===0)byId('question-title')?.focus({preventScroll:true});});
+  byId('back').addEventListener('click',e=>{if(submitting||advancing)return;step=Math.max(0,step-1);render();if(e.detail===0)byId('question-title')?.focus({preventScroll:true});});
   form.addEventListener('submit',async e=>{
     e.preventDefault();if(submitting||submitted)return;
     if(!form.reportValidity())return;
