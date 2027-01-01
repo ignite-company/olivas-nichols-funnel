@@ -10,3 +10,13 @@ Fjalla One, Cantarell and Libre Baskerville, and original site's #392B94, #7AB4C
 Sources: https://www.olivasnichols.com/home-inspections/ ; https://www.olivasnichols.com/gallery/ ; https://share.google/YsBRv3N5USs1nNv2D
 
 Before paid launch, verify the client's privacy/SMS policies cover the landing page, configure production webhook, test lead delivery, and add the client's own ad tracking if requested.
+
+
+## Meta attribution and CRM reporting
+Pixel ID: 1435435555120339. PageView runs on page load; Lead runs only after the API confirms successful delivery to GHL. Custom events: InspectionCTAClick, InspectionFormStart, InspectionQuestionAnswered (step number only), InspectionPhoneClick, and InspectionSchedulingClick (outbound click, NOT a confirmed booking). Contact data and questionnaire answers are sent to GHL, not as Meta event parameters.
+
+In Meta Ads Manager, use the following URL parameters on every ad:
+```
+utm_source={{site_source_name}}&utm_medium=paid_social&utm_campaign={{campaign.name}}&utm_content={{ad.name}}&utm_term={{adset.name}}&campaign_id={{campaign.id}}&adset_id={{adset.id}}&ad_id={{ad.id}}&placement={{placement}}
+```
+The API passes flat attribution and answer fields for workflow mapping, plus the original nested contact, answers, consent and tracking objects. Preserve the original ad IDs and lead event_id on the opportunity. Use those IDs to join ad spend to leads and actual booked inspections. A scheduling click is not a booked inspection. Configure a separate GHL workflow for confirmed inspections to record the booked date and send a Schedule conversion through Meta Conversions API if enabled. Do not send Schedule on a quote request. Keep webhook URL exclusively in the deployment's OLIVAS_LEAD_WEBHOOK_URL environment variable. Verify privacy notice and analytics consent requirements before paid traffic.
