@@ -1,11 +1,115 @@
 (() => {
   'use strict';
   const questions = [
-    {key:'inspection_type',title:'What type of inspection do you need?',intro:'Select the option that best fits your situation.',options:[['buyer','Home purchase / buyer inspection'],['seller','Pre-listing / seller inspection'],['new_build','New construction inspection'],['homeowner','Current homeowner / maintenance'],['specialty','Specialty inspection or testing'],['other','Other / not sure']]},
-    {key:'property_type',title:'What type of property is it?',intro:'Help us understand the property we will be inspecting.',options:[['single_family','Single-family home'],['condo','Condo or townhome'],['multi_family','Multi-unit property'],['manufactured','Manufactured or mobile home'],['other','Other / not sure']]},
-    {key:'property_size',title:'Approximately how large is the property?',intro:'An estimate is fine. We can confirm the details later.',options:[['under_1500','Under 1,500 sq. ft.'],['1500_2499','1,500 to 2,499 sq. ft.'],['2500_3499','2,500 to 3,499 sq. ft.'],['3500_plus','3,500+ sq. ft.'],['unknown','Not sure yet']]},
-    {key:'timeline',title:'When do you need the inspection?',intro:'Let us know your timeline so we can help with scheduling.',options:[['urgent','As soon as possible / next 48 hours'],['week','Within the next week'],['two_weeks','Within the next 2 weeks'],['month','Within the next month'],['exploring','Just researching for now']]}
-  ];
+  {
+    "key": "inspection_type",
+    "title": "Are you buying or leasing a commercial property?",
+    "intro": "Tell us what stage you're at with the commercial space.",
+    "options": [
+      [
+        "buying",
+        "Buying a commercial property"
+      ],
+      [
+        "leasing",
+        "Leasing a commercial space"
+      ],
+      [
+        "occupied",
+        "Already own or occupy the property"
+      ],
+      [
+        "other",
+        "Other / not sure yet"
+      ]
+    ]
+  },
+  {
+    "key": "property_type",
+    "title": "What type of commercial property is it?",
+    "intro": "Select the option that best describes your space.",
+    "options": [
+      [
+        "retail",
+        "Retail / storefront"
+      ],
+      [
+        "office",
+        "Office building or suite"
+      ],
+      [
+        "warehouse",
+        "Warehouse / industrial"
+      ],
+      [
+        "restaurant",
+        "Restaurant / food service"
+      ],
+      [
+        "mixed_use",
+        "Mixed-use commercial property"
+      ],
+      [
+        "other",
+        "Other / not sure"
+      ]
+    ]
+  },
+  {
+    "key": "property_size",
+    "title": "Approximately how large is the commercial space?",
+    "intro": "An estimate is fine. We can confirm details later.",
+    "options": [
+      [
+        "under_2500",
+        "Under 2,500 sq. ft."
+      ],
+      [
+        "2500_4999",
+        "2,500 to 4,999 sq. ft."
+      ],
+      [
+        "5000_9999",
+        "5,000 to 9,999 sq. ft."
+      ],
+      [
+        "10000_plus",
+        "10,000+ sq. ft."
+      ],
+      [
+        "unknown",
+        "Not sure yet"
+      ]
+    ]
+  },
+  {
+    "key": "timeline",
+    "title": "When do you need your inspection?",
+    "intro": "Let us know your timeline before you sign or move forward.",
+    "options": [
+      [
+        "urgent",
+        "As soon as possible / next 48 hours"
+      ],
+      [
+        "week",
+        "Within the next week"
+      ],
+      [
+        "two_weeks",
+        "Within the next 2 weeks"
+      ],
+      [
+        "month",
+        "Within the next month"
+      ],
+      [
+        "exploring",
+        "Just researching for now"
+      ]
+    ]
+  }
+];
   // Preserve the ad click's attribution during this browser session only.
   const attributionKeys=['utm_source','utm_medium','utm_campaign','utm_term','utm_content','utm_id','campaign_id','adset_id','ad_id','campaign_name','adset_name','ad_name','placement','site_source_name','fbclid','gclid'];
   const params=new URLSearchParams(location.search);
@@ -13,22 +117,22 @@
   function getAttribution(){
     const fresh=Object.fromEntries(attributionKeys.filter(key=>params.get(key)).map(key=>[key,params.get(key).slice(0,500)]));
     let saved={};
-    try{saved=JSON.parse(sessionStorage.getItem('olivas_attribution')||'{}')||{};}catch{}
+    try{saved=JSON.parse(sessionStorage.getItem('olivas_commercial_attribution')||'{}')||{};}catch{}
     const hasFresh=Object.keys(fresh).length>0;
     let referrer='';try{referrer=document.referrer?new URL(document.referrer).origin:'';}catch{}
     const data=hasFresh?{...fresh,landing_path:location.pathname,referrer}:Object.keys(saved).length?saved:{landing_path:location.pathname,referrer};
-    try{sessionStorage.setItem('olivas_attribution',JSON.stringify(data));}catch{}
+    try{sessionStorage.setItem('olivas_commercial_attribution',JSON.stringify(data));}catch{}
     return {...data,...(cookie('_fbp')?{fbp:cookie('_fbp')}:{}) ,...(cookie('_fbc')?{fbc:cookie('_fbc')}:{})};
   }
   getAttribution();
-  function track(name,properties={},id){try{if(typeof window.fbq==='function'){if(name==='Lead')window.fbq('track',name,properties,id?{eventID:id}:undefined);else window.fbq('trackCustom',name,properties);}}catch{}}
+  function track(name,properties={},id){try{if(typeof window.fbq==='function'){properties={...properties,service_type:'commercial'};if(name==='Lead')window.fbq('track',name,properties,id?{eventID:id}:undefined);else window.fbq('trackCustom',name,properties);}}catch{}}
   let started=false;
   document.addEventListener('click',event=>{
     const link=event.target.closest?.('a[href]');
     if(!link)return;
     if(link.hash==='#inspection')track('InspectionCTAClick');
     if(link.getAttribute('href').startsWith('tel:'))track('InspectionPhoneClick');
-    if(link.href.includes('olivasnichols.com/schedule-now/'))track('InspectionSchedulingClick');
+    if(link.id==='schedule-link'||link.id==='booking-fallback'||link.href.includes('leadconnectorhq.com/widget/bookings/'))track('InspectionSchedulingClick');
   });
   const byId=id=>document.getElementById(id);
   const answers={}; let step=0,submitting=false,submitted=false,advancing=false;
@@ -81,14 +185,14 @@
     submitting=true;error.hidden=true;submit.disabled=true;submit.textContent='Sending your request...';
     const tracking=getAttribution();
     const eventId=crypto.randomUUID?.()||('olivas-'+Date.now()+'-'+Math.random().toString(36).slice(2));
-    const payload={source:'olivas-nichols-funnel',event_id:eventId,answers,contact:{name:data.name.trim(),phone:data.phone.trim(),email:data.email.trim(),address:data.address.trim(),city:data.city.trim(),state:'CA',zip:data.zip.trim(),notes:data.notes.trim()},consent:{smsUpdates:data.smsUpdates==='on',smsMarketing:data.smsMarketing==='on'},tracking,website:data.website||''};
+    const payload={source:'olivas-nichols-funnel',service_type:'commercial',event_id:eventId,answers,contact:{name:data.name.trim(),company:String(data.company||'').trim(),phone:data.phone.trim(),email:data.email.trim(),address:data.address.trim(),city:data.city.trim(),state:'CA',zip:data.zip.trim(),notes:data.notes.trim()},consent:{smsUpdates:data.smsUpdates==='on',smsMarketing:data.smsMarketing==='on'},tracking,website:data.website||''};
     try{
       const response=await fetch('/api/lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
       const result=await response.json().catch(()=>({}));
       if(!response.ok||result.ok!==true)throw new Error(result.message||'We could not send your request. Please try again or use our scheduling page below.');
-      submitted=true;track('Lead',{},eventId);byId('wizard').hidden=true;byId('success').hidden=false;
-    }catch(err){error.textContent=err.message||'Please try again or book directly using the link below.';error.hidden=false;}
-    finally{submitting=false;if(!submitted){submit.disabled=false;submit.textContent='Request my inspection →';}}
+      submitted=true;track('Lead',{},eventId);byId('wizard').hidden=true;byId('success').hidden=false;byId('commercial-calendar').src=byId('schedule-link').href;track('CalendarViewed');
+    }catch(err){error.textContent=err.message||'Please try again or book directly using the link below.';error.hidden=false;byId('booking-fallback').hidden=false;}
+    finally{submitting=false;if(!submitted){submit.disabled=false;submit.textContent='Continue to scheduling →';}}
   });
   render();
 })();
